@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Users</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f4f6fb; color: #222; max-width: 800px; margin: 0 auto; padding: 20px; }
+    h1 { color: #3f51b5; text-align: center; }
+    #addForm { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    #addForm input { flex: 1 1 150px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #3f51b5; color: #fff; cursor: pointer; font-size: 14px; }
+    button:hover { opacity: 0.85; }
+    .table-wrap { overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    table { border-collapse: collapse; width: 100%; min-width: 500px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #3f51b5; color: #fff; }
+    tr:hover td { background: #f0f3ff; }
+    td button { padding: 6px 10px; margin-right: 4px; }
+    td button:last-child { background: #e53935; }
+  </style>
+</head>
+<body>
+  <h1>Users</h1>
+  <form id="addForm">
+    <input id="name" placeholder="Name" required>
+     <input id="email" placeholder="Email" required>
+      <input id="phone" placeholder="Phone" required>
+    <button type="submit">Add</button>
+  </form>
+  <div class="table-wrap">
+<table>
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="users"></tbody>
+  </table>
+  </div>
+
+  <script>
+    async function loadUsers() {
+      const res = await fetch('/users');
+      const users = await res.json();
+      const tbody = document.getElementById('users');
+      tbody.innerHTML = '';
+      users.forEach(u => {
+        tbody.innerHTML += `<tr>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.phone || ''}</td>
+          <td>
+            <button onclick="editUser('${u._id}', '${u.name}', '${u.email}', '${u.phone || ''}')">Edit</button>
+            <button onclick="deleteUser('${u._id}')">Delete</button>
+          </td>
+        </tr>`;
+      });
+    }
+    loadUsers();
+
+    async function deleteUser(id) {
+      const res = await fetch('/users/' + id, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error);
+      }
+      loadUsers();
+    }
+
+    async function editUser(id, oldName, oldEmail, oldPhone) {
+      const name = prompt('الاسم الجديد:', oldName);
+      if (name === null) return;
+      const email = prompt('الإيميل الجديد:', oldEmail);
+      if (email === null) return;
+      const phone = prompt('الموبايل الجديد:', oldPhone);
+      if (phone === null) return;
+      const res = await fetch('/users/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone })
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error);
+      }
+      loadUsers();
+    }
+
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const res = await fetch('/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone })
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error);
+        return;
+      }
+      e.target.reset();
+      loadUsers();
+    });
+  </script>
+</body>
+</html>
