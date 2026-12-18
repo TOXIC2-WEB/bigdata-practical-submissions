@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Students</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f2f2f2; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input { padding: 8px; }
+    button { padding: 8px 16px; cursor: pointer; }
+    .actions button { padding: 4px 10px; margin-right: 4px; }
+    #msg { color: green; }
+    #error { color: red; }
+  </style>
+</head>
+<body>
+  <h1>Students</h1>
+
+  <form id="form">
+    <input id="name" placeholder="Name" required>
+    <input id="age" type="number" placeholder="Age" required>
+    <input id="major" placeholder="Major" required>
+    <input id="gpa" type="number" step="0.01" placeholder="GPA" required>
+    <button type="submit">Add Student</button>
+  </form>
+  <p id="msg"></p>
+  <p id="error"></p>
+
+  <table>
+    <thead id="head"></thead>
+    <tbody id="body"></tbody>
+  </table>
+
+  <script>
+    function showMessage(text, isError) {
+      document.getElementById("msg").textContent = isError ? "" : text;
+      document.getElementById("error").textContent = isError ? text : "";
+    }
+
+    function loadStudents() {
+      fetch("/students")
+        .then(function (res) { return res.json(); })
+        .then(function (students) {
+          var head = document.getElementById("head");
+          var body = document.getElementById("body");
+          head.innerHTML = "";
+          body.innerHTML = "";
+
+          if (students.length === 0) return;
+
+          var keys = Object.keys(students[0]).filter(function (k) {
+            return k !== "__v";
+          });
+
+          var headRow = document.createElement("tr");
+          keys.forEach(function (k) {
+            var th = document.createElement("th");
+            th.textContent = k;
+            headRow.appendChild(th);
+          });
+          var actionsTh = document.createElement("th");
+          actionsTh.textContent = "actions";
+          headRow.appendChild(actionsTh);
+          head.appendChild(headRow);
+
+          students.forEach(function (student) {
+            var tr = document.createElement("tr");
+            keys.forEach(function (k) {
+              var td = document.createElement("td");
+              td.textContent = student[k];
+              tr.appendChild(td);
+            });
+
+            var actionsTd = document.createElement("td");
+            actionsTd.className = "actions";
+
+            var editBtn = document.createElement("button");
+            editBtn.textContent = "Edit";
+            editBtn.onclick = function () { editStudent(student); };
+
+            var deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = function () { deleteStudent(student); };
+
+            actionsTd.appendChild(editBtn);
+            actionsTd.appendChild(deleteBtn);
+            tr.appendChild(actionsTd);
+            body.appendChild(tr);
+          });
+        })
+        .catch(function () { showMessage("Could not load students", true); });
+    }
+
+    function editStudent(student) {
+      var newName = prompt("Name:", student.name);
+      if (newName === null) return;
+      var newAge = prompt("Age:", student.age);
+      if (newAge === null) return;
+      var newMajor = prompt("Major:", student.major);
+      if (newMajor === null) return;
+      var newGpa = prompt("GPA:", student.gpa);
+      if (newGpa === null) return;
+
+      fetch("/students/" + student._id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newName,
+          age: newAge,
+          major: newMajor,
+          gpa: newGpa
+        })
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Update failed");
+          showMessage("Student updated", false);
+          loadStudents();
+        })
+        .catch(function (err) { showMessage(err.message, true); });
+    }
+
+    function deleteStudent(student) {
+      if (!confirm("Delete " + student.name + "?")) return;
+
+      fetch("/students/" + student._id, { method: "DELETE" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Delete failed");
+          showMessage("Student deleted", false);
+          loadStudents();
+        })
+        .catch(function (err) { showMessage(err.message, true); });
+    }
+
+    document.getElementById("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var data = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        major: document.getElementById("major").value,
+        gpa: document.getElementById("gpa").value
+      };
+
+      fetch("/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Could not add student");
+          return res.json();
+        })
+        .then(function () {
+          document.getElementById("form").reset();
+          showMessage("Student added", false);
+          loadStudents();
+        })
+        .catch(function (err) { showMessage(err.message, true); });
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
