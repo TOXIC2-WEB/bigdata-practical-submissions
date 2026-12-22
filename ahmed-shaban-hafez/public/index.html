@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ملاعب كرة القدم</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>ملاعب كرة القدم</h1>
+    <p>قائمة الملاعب المتاحة للحجز: الاسم، المنطقة، سعر الساعة، ورقم التواصل.</p>
+  </header>
+
+  <main>
+    <section class="box">
+      <h2 id="formTitle">إضافة ملعب جديد</h2>
+      <p class="hint">كل الحقول مطلوبة. البيانات بتتحفظ في MongoDB عن طريق السيرفر.</p>
+
+      <form id="pitchForm">
+        <div class="inputs">
+          <label>
+            اسم الملعب
+            <input type="text" name="name" placeholder="مثال: ملعب النجوم" />
+          </label>
+
+          <label>
+            المنطقة
+            <input type="text" name="area" placeholder="مثال: المنصورة - المشاية" />
+          </label>
+
+          <label>
+            سعر الساعة
+            <input type="number" name="pricePerHour" min="0" placeholder="مثال: 250" />
+          </label>
+
+          <label>
+            رقم الهاتف
+            <input type="tel" name="phone" placeholder="مثال: 01012345678" dir="ltr" />
+          </label>
+        </div>
+
+        <div class="buttons">
+          <button type="submit" id="submitBtn">إضافة الملعب</button>
+          <button type="button" id="cancelBtn" class="gray" hidden>إلغاء التعديل</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="alert" class="alert" hidden></div>
+
+    <section>
+      <h2>الملاعب المسجلة (<span id="count">0</span>)</h2>
+      <div id="cards" class="cards"></div>
+      <p id="empty" class="empty" hidden>لا توجد ملاعب مسجلة لحد الآن. ضيف أول ملعب من الفورم.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>مشروع امتحان Big Data العملي</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
