@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#062f22" />
+  <title>ملاعب كرة القدم | قائمة الحجز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-ball" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.2l3.9 2.8-1.5 4.6h-4.8L8.1 10z" />
+      <path d="M12 3.2v4M3.6 9.4l4.5 1.2M20.4 9.4l-4.5 1.2M7.2 20.2l2.4-5.6M16.8 20.2l-2.4-5.6" />
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21z" />
+      <circle cx="12" cy="9.3" r="2.6" />
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M6.7 3.5h2.6l1.4 3.6-2 1.3a12 12 0 0 0 6.9 6.9l1.3-2 3.6 1.4v2.6a2.2 2.2 0 0 1-2.4 2.2A17.3 17.3 0 0 1 4.5 5.9 2.2 2.2 0 0 1 6.7 3.5z" />
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L4 16v4z" />
+      <path d="M14.5 5.5l4 4" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16" />
+      <path d="M9.5 7V4.8h5V7" />
+      <path d="M6.5 7l1 12.2h9L17.5 7" />
+      <path d="M10.3 10.6v5.6M13.7 10.6v5.6" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+  </svg>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="hero-badge">Big Data · Practical Exam</span>
+      <h1>
+        <svg class="icon hero-icon"><use href="#i-ball" /></svg>
+        <span>ملاعب كرة القدم</span>
+      </h1>
+      <p>قائمة الملاعب المتاحة للحجز: الاسم، المنطقة، سعر الساعة، ورقم التواصل.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2 id="formTitle">إضافة ملعب جديد</h2>
+      <p class="panel-hint">كل الحقول مطلوبة. البيانات تُحفظ في MongoDB عن طريق السيرفر.</p>
+
+      <form id="pitchForm" novalidate autocomplete="off">
+        <div class="form-grid">
+          <label class="field">
+            <span>اسم الملعب</span>
+            <input type="text" name="name" placeholder="مثال: ملعب النجوم" />
+          </label>
+
+          <label class="field">
+            <span>المنطقة</span>
+            <input type="text" name="area" placeholder="مثال: المنصورة - المشاية" />
+          </label>
+
+          <label class="field">
+            <span>سعر الساعة (ج.م)</span>
+            <input type="number" name="pricePerHour" min="0" step="1" placeholder="مثال: 250" inputmode="numeric" />
+          </label>
+
+          <label class="field">
+            <span>رقم الهاتف</span>
+            <input type="tel" name="phone" placeholder="مثال: 01012345678" inputmode="tel" dir="ltr" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary">
+            <svg class="icon"><use href="#i-plus" /></svg>
+            <span id="submitLabel">إضافة الملعب</span>
+          </button>
+          <button type="button" id="cancelBtn" class="btn btn-ghost" hidden>إلغاء التعديل</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+
+    <section class="list-section">
+      <div class="list-head">
+        <h2>الملاعب المسجلة</h2>
+        <span class="count-badge"><span id="count">0</span> ملاعب</span>
+      </div>
+
+      <div id="cards" class="cards"></div>
+
+      <p id="empty" class="empty" hidden>
+        لا توجد ملاعب مسجّلة حتى الآن. أضف أول ملعب من النموذج بالأعلى.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>مشروع امتحان Big Data العملي</p>
+    <p class="footer-stack" dir="ltr">Node.js · Express · MongoDB</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
