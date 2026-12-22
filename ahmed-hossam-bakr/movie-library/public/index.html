@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Movie Library</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>My Movie Library</h1>
+    <p>Everything you watched and plan to watch, in one place.</p>
+  </header>
+  <main>
+    <section class="panel">
+      <h2 id="form-title">Add a movie</h2>
+      <form id="form" novalidate>
+        <label>Title<input name="title" maxlength="100" required></label>
+        <label>Genre<input name="genre" maxlength="50" required></label>
+        <label>Release year<input name="releaseYear" type="number" min="1888" max="2100" required></label>
+        <label>Rating out of 10 (optional)<input name="rating" type="number" min="0" max="10" step="0.1"></label>
+        <button type="submit" id="save" class="primary">Add movie</button>
+        <button type="button" id="cancel" hidden>Cancel editing</button>
+      </form>
+    </section>
+    <section>
+      <div class="toolbar">
+        <h2>My movies <span id="count"></span></h2>
+        <input id="search" type="search" placeholder="Search by title or genre" aria-label="Search">
+      </div>
+      <p id="empty" hidden></p>
+      <ul id="list"></ul>
+    </section>
+  </main>
+  <div id="message" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
