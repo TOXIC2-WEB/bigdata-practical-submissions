@@ -7,26 +7,31 @@
 body {
   margin: 0;
   font-family: Tahoma, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.9;
   background: #f2f4f3;
   color: #222;
-  line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 header {
   background: #146b4a;
   color: #fff;
-  padding: 24px 16px;
+  padding: 26px 16px;
   text-align: center;
 }
 
 header h1 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 24px;
+  line-height: 1.6;
 }
 
 header p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.8;
 }
 
 main {
@@ -44,32 +49,39 @@ main {
 
 h2 {
   font-size: 18px;
-  margin: 0 0 6px;
+  line-height: 1.7;
+  margin: 0 0 8px;
 }
 
 .hint {
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.8;
   color: #666;
 }
 
 .inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
 }
 
 label {
   display: block;
+  min-width: 0;
   font-size: 14px;
-  margin-bottom: 4px;
+  line-height: 1.8;
 }
 
 input {
+  display: block;
   width: 100%;
-  margin-top: 4px;
-  padding: 9px;
-  font-size: 14px;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
   border: 1px solid #ccc;
   background: #fff;
 }
@@ -80,12 +92,17 @@ input:focus {
 }
 
 .buttons {
-  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 
 button {
-  font-size: 14px;
-  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 10px 18px;
   border: 1px solid #146b4a;
   background: #146b4a;
   color: #fff;
@@ -102,9 +119,10 @@ button:disabled {
 }
 
 .alert {
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  font-size: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  line-height: 1.8;
   border: 1px solid #c0392b;
   background: #fdecea;
   color: #8f2318;
@@ -118,24 +136,27 @@ button:disabled {
 
 .cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 .card {
   background: #fff;
   border: 1px solid #ddd;
-  padding: 14px;
+  padding: 16px;
+  min-width: 0;
 }
 
 .card h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.7;
 }
 
 .card p {
-  margin: 4px 0;
-  font-size: 14px;
+  margin: 6px 0;
+  font-size: 15px;
+  line-height: 1.8;
   color: #444;
 }
 
@@ -145,13 +166,15 @@ button:disabled {
 }
 
 .card .actions {
-  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 .card .actions button {
-  font-size: 13px;
-  padding: 6px 12px;
-  margin-inline-end: 6px;
+  font-size: 14px;
+  padding: 8px 14px;
 }
 
 .card .actions .delete {
@@ -163,23 +186,38 @@ button:disabled {
 .empty {
   background: #fff;
   border: 1px dashed #ccc;
-  padding: 24px;
+  padding: 26px 18px;
   text-align: center;
   color: #666;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.8;
 }
 
 footer {
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.8;
   color: #777;
-  padding: 14px;
+  padding: 16px;
 }
 
 /* على الموبايل كل حاجة تحت بعضها */
 @media (max-width: 600px) {
+  body {
+    font-size: 16px;
+  }
+
+  main {
+    padding: 16px 12px 36px;
+  }
+
   .inputs,
   .cards {
     grid-template-columns: 1fr;
+  }
+
+  .card .actions button,
+  .buttons button {
+    flex: 1;
   }
 }
