@@ -89,7 +89,7 @@ function resetForm() {
   editingId = null;
   form.reset();
   formTitle.textContent = 'إضافة ملعب جديد';
-  submitBtn.textContent = 'إضافة الملعب';
+  submitBtn.textContent = 'إضافة';
   cancelBtn.hidden = true;
 }
 
@@ -170,7 +170,7 @@ form.addEventListener('submit', async function (event) {
   if (editingId) {
     showAlert('تم تعديل الملعب', true);
   } else {
-    showAlert('تمت إضافة الملعب', true);
+    showAlert('تمت إضافة', true);
   }
 
   resetForm();
