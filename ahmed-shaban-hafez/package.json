@@ -1,16 +1,10 @@
 {
   "name": "pitch-booking",
   "version": "1.0.0",
-  "private": true,
-  "description": "Big Data practical exam - football pitch booking list (Node.js + Express + MongoDB + Docker)",
+  "description": "Big Data practical exam - football pitch booking",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "seed": "node seed.js"
-  },
-  "engines": {
-    "node": ">=18"
+    "start": "node server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

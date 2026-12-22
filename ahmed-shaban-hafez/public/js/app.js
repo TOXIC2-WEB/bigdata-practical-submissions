@@ -1,241 +1,186 @@
-'use strict';
+// كود الصفحة: بنكلم السيرفر وبنعرض البيانات
 
 const API = '/api/pitches';
 
 const form = document.getElementById('pitchForm');
 const formTitle = document.getElementById('formTitle');
 const submitBtn = document.getElementById('submitBtn');
-const submitLabel = document.getElementById('submitLabel');
 const cancelBtn = document.getElementById('cancelBtn');
-const cardsEl = document.getElementById('cards');
-const emptyEl = document.getElementById('empty');
-const alertEl = document.getElementById('alert');
-const countEl = document.getElementById('count');
+const cards = document.getElementById('cards');
+const empty = document.getElementById('empty');
+const alertBox = document.getElementById('alert');
+const count = document.getElementById('count');
 
-const state = {
-  pitches: [],
-  editingId: null,
-};
+let pitches = [];
+let editingId = null;
 
-let alertTimer = null;
-
-/* ---------------- helpers ---------------- */
-
-function escapeHtml(value) {
-  return String(value == null ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function formatPrice(value) {
-  const num = Number(value);
-  const text = Number.isFinite(num) ? num.toLocaleString('en-US') : String(value);
-  return `${text} ج.م للساعة`;
-}
-
-function showAlert(message, type) {
-  clearTimeout(alertTimer);
-  alertEl.textContent = message;
-  alertEl.className = `alert alert-${type === 'success' ? 'success' : 'error'}`;
-  alertEl.hidden = false;
-  alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  if (type === 'success') {
-    alertTimer = setTimeout(hideAlert, 4000);
-  }
+// نعرض رسالة فوق
+function showAlert(text, ok) {
+  alertBox.textContent = text;
+  alertBox.className = ok ? 'alert ok' : 'alert';
+  alertBox.hidden = false;
 }
 
 function hideAlert() {
-  alertEl.hidden = true;
-  alertEl.textContent = '';
+  alertBox.hidden = true;
+  alertBox.textContent = '';
 }
 
-async function api(path, options) {
-  const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...(options || {}),
+// نعمل كارت ملعب واحد
+function makeCard(pitch) {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const title = document.createElement('h3');
+  title.textContent = pitch.name;
+  card.appendChild(title);
+
+  const price = document.createElement('p');
+  price.className = 'price';
+  price.textContent = pitch.pricePerHour + ' ج.م للساعة';
+  card.appendChild(price);
+
+  const area = document.createElement('p');
+  area.textContent = 'المنطقة: ' + pitch.area;
+  card.appendChild(area);
+
+  const phone = document.createElement('p');
+  phone.textContent = 'الهاتف: ' + pitch.phone;
+  card.appendChild(phone);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const editBtn = document.createElement('button');
+  editBtn.textContent = 'تعديل';
+  editBtn.addEventListener('click', function () {
+    startEdit(pitch._id);
   });
+  actions.appendChild(editBtn);
 
-  let data = null;
-  try {
-    data = await res.json();
-  } catch (err) {
-    data = null;
-  }
+  const delBtn = document.createElement('button');
+  delBtn.className = 'delete';
+  delBtn.textContent = 'حذف';
+  delBtn.addEventListener('click', function () {
+    removePitch(pitch._id, pitch.name);
+  });
+  actions.appendChild(delBtn);
 
-  if (!res.ok) {
-    const message =
-      (data && (data.message || (Array.isArray(data.errors) ? data.errors.join('، ') : null))) ||
-      `فشل الطلب (كود ${res.status})`;
-    const error = new Error(message);
-    error.status = res.status;
-    throw error;
-  }
-
-  return data;
+  card.appendChild(actions);
+  return card;
 }
 
-/* ---------------- rendering ---------------- */
-
-function cardHtml(pitch) {
-  return `
-    <article class="card" data-id="${escapeHtml(pitch._id)}">
-      <div class="card-top">
-        <h3>${escapeHtml(pitch.name)}</h3>
-        <span class="price">${escapeHtml(formatPrice(pitch.pricePerHour))}</span>
-      </div>
-      <p class="card-row">
-        <svg class="icon"><use href="#i-pin" /></svg>
-        <span>${escapeHtml(pitch.area)}</span>
-      </p>
-      <p class="card-row">
-        <svg class="icon"><use href="#i-phone" /></svg>
-        <a href="tel:${escapeHtml(pitch.phone)}" dir="ltr">${escapeHtml(pitch.phone)}</a>
-      </p>
-      <div class="card-actions">
-        <button type="button" class="btn btn-edit" data-action="edit">
-          <svg class="icon"><use href="#i-edit" /></svg>
-          <span>تعديل</span>
-        </button>
-        <button type="button" class="btn btn-delete" data-action="delete">
-          <svg class="icon"><use href="#i-trash" /></svg>
-          <span>حذف</span>
-        </button>
-      </div>
-    </article>
-  `;
-}
-
-function render() {
-  const list = state.pitches;
-  countEl.textContent = String(list.length);
-  cardsEl.innerHTML = list.map(cardHtml).join('');
-  emptyEl.hidden = list.length > 0;
-}
-
+// نجيب كل الملاعب من السيرفر
 async function loadPitches() {
-  try {
-    const pitches = await api(API);
-    state.pitches = Array.isArray(pitches) ? pitches : [];
-    render();
-  } catch (err) {
-    state.pitches = [];
-    render();
-    showAlert(`تعذر تحميل البيانات: ${err.message}`, 'error');
+  const res = await fetch(API);
+  pitches = await res.json();
+
+  count.textContent = pitches.length;
+  empty.hidden = pitches.length > 0;
+
+  cards.innerHTML = '';
+  for (const pitch of pitches) {
+    cards.appendChild(makeCard(pitch));
   }
 }
 
-/* ---------------- form ---------------- */
-
+// نمسح الفورم ونرجعه لوضع الاضافة
 function resetForm() {
-  state.editingId = null;
+  editingId = null;
   form.reset();
   formTitle.textContent = 'إضافة ملعب جديد';
-  submitLabel.textContent = 'إضافة الملعب';
+  submitBtn.textContent = 'إضافة الملعب';
   cancelBtn.hidden = true;
 }
 
+// نضغط تعديل: بنحط بيانات الملعب في الفورم
 function startEdit(id) {
-  const pitch = state.pitches.find((item) => item._id === id);
+  const pitch = pitches.find(function (item) {
+    return item._id === id;
+  });
   if (!pitch) {
-    showAlert('هذا الملعب لم يعد موجودًا، جارٍ تحديث القائمة', 'error');
-    loadPitches();
     return;
   }
 
-  state.editingId = id;
-  form.elements.name.value = pitch.name;
-  form.elements.area.value = pitch.area;
-  form.elements.pricePerHour.value = pitch.pricePerHour;
-  form.elements.phone.value = pitch.phone;
+  editingId = id;
+  form.name.value = pitch.name;
+  form.area.value = pitch.area;
+  form.pricePerHour.value = pitch.pricePerHour;
+  form.phone.value = pitch.phone;
 
   formTitle.textContent = 'تعديل بيانات الملعب';
-  submitLabel.textContent = 'حفظ التعديل';
+  submitBtn.textContent = 'حفظ التعديل';
   cancelBtn.hidden = false;
-
-  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  form.elements.name.focus({ preventScroll: true });
+  form.scrollIntoView();
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  hideAlert();
+// نضغط حذف
+async function removePitch(id, name) {
+  if (!confirm('متأكد إنك عايز تحذف ' + name + ' ؟')) {
+    return;
+  }
 
-  const payload = {
-    name: form.elements.name.value,
-    area: form.elements.area.value,
-    pricePerHour: form.elements.pricePerHour.value,
-    phone: form.elements.phone.value,
+  const res = await fetch(API + '/' + id, { method: 'DELETE' });
+  const data = await res.json();
+
+  if (!res.ok) {
+    showAlert(data.message, false);
+    return;
+  }
+
+  if (editingId === id) {
+    resetForm();
+  }
+  showAlert('تم حذف الملعب', true);
+  loadPitches();
+}
+
+// نضيف او نعدل لما ندوس على الزر
+form.addEventListener('submit', async function (event) {
+  event.preventDefault();
+
+  const body = {
+    name: form.name.value,
+    area: form.area.value,
+    pricePerHour: form.pricePerHour.value,
+    phone: form.phone.value,
   };
 
-  submitBtn.disabled = true;
+  let url = API;
+  let method = 'POST';
 
-  try {
-    if (state.editingId) {
-      await api(`${API}/${state.editingId}`, {
-        method: 'PATCH',
-        body: JSON.stringify(payload),
-      });
-      resetForm();
-      await loadPitches();
-      showAlert('تم تعديل بيانات الملعب بنجاح', 'success');
-    } else {
-      await api(API, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      form.reset();
-      await loadPitches();
-      showAlert('تمت إضافة الملعب بنجاح', 'success');
-    }
-  } catch (err) {
-    showAlert(err.message, 'error');
-  } finally {
-    submitBtn.disabled = false;
+  if (editingId) {
+    url = API + '/' + editingId;
+    method = 'PATCH';
   }
+
+  const res = await fetch(url, {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    showAlert(data.message, false);
+    return;
+  }
+
+  if (editingId) {
+    showAlert('تم تعديل الملعب', true);
+  } else {
+    showAlert('تمت إضافة الملعب', true);
+  }
+
+  resetForm();
+  loadPitches();
 });
 
-cancelBtn.addEventListener('click', () => {
+cancelBtn.addEventListener('click', function () {
   resetForm();
   hideAlert();
 });
 
-/* ---------------- cards (edit / delete) ---------------- */
-
-cardsEl.addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action]');
-  if (!button) return;
-
-  const card = button.closest('.card');
-  if (!card) return;
-  const id = card.dataset.id;
-
-  if (button.dataset.action === 'edit') {
-    startEdit(id);
-    return;
-  }
-
-  const pitch = state.pitches.find((item) => item._id === id);
-  const label = pitch ? pitch.name : 'هذا الملعب';
-  if (!window.confirm(`هل تريد حذف "${label}" نهائيًا؟`)) return;
-
-  hideAlert();
-  button.disabled = true;
-
-  try {
-    await api(`${API}/${id}`, { method: 'DELETE' });
-    if (state.editingId === id) resetForm();
-    await loadPitches();
-    showAlert('تم حذف الملعب بنجاح', 'success');
-  } catch (err) {
-    button.disabled = false;
-    showAlert(err.message, 'error');
-  }
-});
-
-/* ---------------- boot ---------------- */
-
-resetForm();
+// اول ما الصفحة تفتح
 loadPitches();
