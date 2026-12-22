@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f9; color: #17243a; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 1080px; margin: auto; padding: 28px 18px 48px; }
+    header { background: #173b64; color: white; padding: 26px; border-radius: 16px; margin-bottom: 20px; }
+    h1, h2, p { margin: 0; }
+    header p { color: #d4e5f7; margin-top: 5px; }
+    section { background: white; border: 1px solid #dbe3ed; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    h2 { font-size: 1.25rem; margin-bottom: 14px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: grid; gap: 5px; font-weight: 600; }
+    input, textarea, select, button { font: inherit; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #aebdcd; border-radius: 8px; background: white; color: inherit; }
+    textarea { min-height: 76px; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button { border: 0; border-radius: 8px; padding: 9px 15px; cursor: pointer; font-weight: 600; background: #1763a6; color: white; }
+    button.secondary { background: #e0ecf8; color: #174b7b; }
+    button.danger { background: #a82b37; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message { min-height: 24px; margin: 8px 0; color: #16624a; }
+    #message.error { color: #a82b37; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    article { border: 1px solid #dbe3ed; border-radius: 10px; padding: 16px; overflow-wrap: anywhere; }
+    article h3 { margin: 0 0 8px; }
+    .tag { display: inline-block; background: #e0ecf8; color: #174b7b; border-radius: 20px; padding: 3px 10px; font-size: .85rem; margin: 8px 5px 0 0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) { .fields, .cards { grid-template-columns: 1fr; } section, header { padding: 16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Task Tracker</h1><p>Manage tasks stored in MongoDB.</p></header>
+  <section>
+    <h2 id="formTitle">Add a task</h2>
+    <form id="taskForm">
+      <div class="fields">
+        <label>Title <input name="title" required></label>
+        <label>Category <input name="category" required></label>
+        <label>Description <textarea name="description" required></textarea></label>
+        <label>Status
+          <select name="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="saveButton" type="submit">Add task</button>
+        <button id="cancelButton" class="secondary" type="button" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+  <section>
+    <h2>Tasks <span id="count"></span></h2>
+    <div id="cards" class="cards"></div>
+  </section>
+</main>
+<script>
+  const form = document.getElementById('taskForm');
+  const cards = document.getElementById('cards');
+  const message = document.getElementById('message');
+  const cancel = document.getElementById('cancelButton');
+  const save = document.getElementById('saveButton');
+  const fields = ['title', 'description', 'category', 'status'];
+  let editingId = null;
+
+  function notify(text, error = false) {
+    message.textContent = text;
+    message.classList.toggle('error', error);
+  }
+  async function request(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+  function resetForm() {
+    editingId = null;
+    form.reset();
+    document.getElementById('formTitle').textContent = 'Add a task';
+    save.textContent = 'Add task';
+    cancel.hidden = true;
+  }
+  function editTask(item) {
+    editingId = item._id;
+    fields.forEach(field => { form.elements[field].value = item[field]; });
+    document.getElementById('formTitle').textContent = 'Edit task';
+    save.textContent = 'Save changes';
+    cancel.hidden = false;
+    notify('');
+    form.elements.title.focus();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function render(items) {
+    cards.replaceChildren();
+    document.getElementById('count').textContent = '(' + items.length + ')';
+    if (!items.length) cards.append(element('p', 'No tasks yet. Add one above.'));
+    items.forEach(item => {
+      const card = document.createElement('article');
+      card.append(element('h3', item.title), element('p', item.description),
+        element('span', item.category, 'tag'), element('span', item.status, 'tag'));
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const edit = element('button', 'Edit', 'secondary');
+      const remove = element('button', 'Delete', 'danger');
+      edit.addEventListener('click', () => editTask(item));
+      remove.addEventListener('click', async () => {
+        if (!confirm('Delete this task?')) return;
+        remove.disabled = true;
+        try {
+          await request('/api/items/' + item._id, { method: 'DELETE' });
+          if (editingId === item._id) resetForm();
+          await load();
+          notify('Task deleted.');
+        } catch (error) { notify(error.message, true); }
+        finally { remove.disabled = false; }
+      });
+      actions.append(edit, remove);
+      card.append(actions);
+      cards.append(card);
+    });
+  }
+  async function load() {
+    const data = await request('/api/items');
+    render(data.items);
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const body = Object.fromEntries(fields.map(field => [field, form.elements[field].value.trim()]));
+    if (fields.some(field => !body[field])) return notify('Complete all fields.', true);
+    save.disabled = true;
+    try {
+      const isEdit = Boolean(editingId);
+      await request(isEdit ? '/api/items/' + editingId : '/api/items', {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      resetForm();
+      await load();
+      notify(isEdit ? 'Task updated.' : 'Task added.');
+    } catch (error) { notify(error.message, true); }
+    finally { save.disabled = false; }
+  });
+  cancel.addEventListener('click', () => { resetForm(); notify('Edit cancelled.'); });
+  load().catch(error => notify(error.message, true));
+</script>
+</body>
+</html>

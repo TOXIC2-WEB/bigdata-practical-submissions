@@ -1,0 +1,22 @@
+{
+  "name": "node-mongo-crud",
+  "version": "1.0.0",
+  "description": "Node.js, Express, and MongoDB CRUD project - Task 1 Setup, Connection & Seed",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "crud"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongodb": "^7.9.1"
+  }
+}
