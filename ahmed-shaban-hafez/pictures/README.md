@@ -8,19 +8,14 @@
 | 2 | بعد إضافة ملعب | `2-after-adding.png` |
 | 3 | بعد تعديل ملعب | `3-after-editing.png` |
 | 4 | بعد حذف ملعب | `4-after-deleting.png` |
-| 5 | البيانات جوه الداتابيز | `5-mongodb-data.png` |
+| 5 | البيانات جوه Compass | `5-mongodb-compass.png` |
 | 6 | التيرمنال بعد `docker compose up --build` | `6-docker-compose-up.png` |
 
 ## عن صورة 5
 
-صورة 5 مش من برنامج Compass. المشروع شغال بـ Docker جوه Codespace على GitHub، والـ Codespace مفيهوش شاشة، و Compass برنامج محتاج شاشة فمقدرتش أشغله هناك.
-عشان كده الصورة بتوضح نفس البيانات (داتابيز `pitch_booking` وكولكشن `pitches`) من جوه كونتينر mongo:
+صورة 5 من برنامج MongoDB Compass، متصل بـ `mongodb://localhost:27017`، وباين فيها داتابيز `pitch_booking` وكولكشن `pitches` والـ 4 ملاعب.
 
-```bash
-docker compose exec mongo mongosh pitch_booking
-```
-
-ولو الداتابيز على جهاز فيه Compass، بيتصل بـ `mongodb://localhost:27017` ويلاقي نفس الكولكشن.
+المشروع شغال بـ Docker جوه Codespace على GitHub، والـ Codespace مفيهوش شاشة، فشغلت Compass على شاشة وهمية (Xvfb) وصورت الشاشة.
 
 ## عن صورة 6
 
