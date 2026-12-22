@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>Nova Store | Product Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">N</span><span>nova<span class="brand-light">store</span></span></a>
+    <span class="top-label">PRODUCT MANAGEMENT</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">YOUR STORE, IN CONTROL</p>
+        <h1>Product <span>Dashboard</span></h1>
+        <p class="subtitle">Manage your products in one simple place.</p>
+      </div>
+      <div class="hero-badge"><span class="live-dot"></span> DATABASE CONNECTED</div>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card"><span class="stat-icon">▦</span><div><p>Total products</p><strong id="totalCount">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon green">↗</span><div><p>Store status</p><strong class="status-text">Active</strong></div></article>
+    </section>
+
+    <section class="panel form-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">INVENTORY</p><h2 id="formTitle">Add a product</h2></div>
+        <span class="step-pill" id="formMode">NEW ITEM</span>
+      </div>
+      <form id="productForm">
+        <div class="fields">
+          <label>Product name<input id="name" name="name" placeholder="e.g. Wireless Headphones" required maxlength="100" /></label>
+          <label>Price (EGP)<input id="price" name="price" type="number" min="0" step="0.01" placeholder="e.g. 1250" required /></label>
+          <label>Category<input id="category" name="category" placeholder="e.g. Electronics" required maxlength="60" /></label>
+        </div>
+        <div class="form-actions">
+          <button class="primary-btn" type="submit" id="submitBtn">＋ Add product</button>
+          <button class="secondary-btn hidden" type="button" id="cancelBtn">Cancel edit</button>
+        </div>
+      </form>
+      <p id="notice" class="notice" role="status"></p>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="list-heading">
+        <div><p class="eyebrow">YOUR INVENTORY</p><h2>All products</h2></div>
+        <span class="count-pill" id="countPill">0 items</span>
+      </div>
+      <div id="productList" class="product-list">
+        <div class="loading">Loading products...</div>
+      </div>
+    </section>
+    <footer>Nova Store <span>•</span> Powered by Node.js & MongoDB</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
